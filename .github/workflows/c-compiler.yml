@@ -1,0 +1,38 @@
+name: C Compiler Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  compile:
+    name: Compile C Solutions
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository files
+        uses: actions/checkout@v6
+
+      - name: Check GCC version
+        run: gcc --version
+
+      - name: Compile all C files
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=( *.c )
+
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No C files found!"
+            exit 1
+          fi
+
+          for file in "${files[@]}"; do
+            echo "Compiling: $file"
+            gcc -std=c11 -Wall -Wextra -c "$file" -o /tmp/"${file%.c}".o
+          done
+
+          echo "All C files compiled successfully!"
